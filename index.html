@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>時間記録ボタン</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            text-align: center;
+            margin-top: 100px;
+        }
+
+        button {
+            padding: 20px 40px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 10px;
+            border: none;
+            background-color: #007bff;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.95);
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <button id="saveBtn">時間を記録</button>
+    <p id="result"></p>
+
+    <!-- Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <script>
+        console.log("LOAD");
+
+        // ★ 自分のSupabase情報に変更
+        const SUPABASE_URL = "https://sdgdgkolzvymvhtwccyh.supabase.co";
+        const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNkZ2Rna29senZ5bXZodHdjY3loIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDI1OTkwMzEsImV4cCI6MjA1ODE3NTAzMX0.YFWg6dpsmC-msTlk9j4a8smc0TnZB2eI3l0HhF1GLH8";
+
+        // ★ すでにあれば再利用（超重要）
+        if (!window.__sbClient) {
+            window.__sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+        }
+
+        // ボタン取得
+        const btn = document.getElementById("saveBtn");
+        const result = document.getElementById("result");
+
+        // ★ 二重イベント防止
+        if (!btn.dataset.bound) {
+
+            btn.dataset.bound = "true";
+
+            btn.addEventListener("click", async () => {
+
+                result.textContent = "保存中...";
+
+                const { error } = await window.__sbClient
+                    .from("time_logs")
+                    .insert([{}]);
+
+                if (error) {
+                    console.error(error);
+                    result.textContent = "エラー：" + error.message;
+                } else {
+                    result.textContent = "保存成功！";
+                }
+
+            });
+        }
+    </script>
+
+</body>
+
+</html>
